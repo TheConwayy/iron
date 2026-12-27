@@ -1,5 +1,5 @@
 import { db } from './db/client';
-import type { BodyWeightEntry, DayType, Exercise, LastSet, LoggedSet, Session } from '$lib/types';
+import type { DayType, Exercise, LastSet, LoggedSet, Session } from '$lib/types';
 
 export async function getLastSession(): Promise<Session | null> {
 	const { rows } = await db.execute(
@@ -89,18 +89,6 @@ export async function getLastSetsByExercise(): Promise<Map<number, LastSet[]>> {
 		byExercise.set(id, list);
 	}
 	return byExercise;
-}
-
-export async function getLatestBodyWeight(): Promise<BodyWeightEntry | null> {
-	const { rows } = await db.execute(
-		'SELECT * FROM body_weight ORDER BY logged_at DESC, id DESC LIMIT 1'
-	);
-	return (rows[0] as unknown as BodyWeightEntry) ?? null;
-}
-
-export async function getBodyWeightSeries(): Promise<BodyWeightEntry[]> {
-	const { rows } = await db.execute('SELECT * FROM body_weight ORDER BY logged_at ASC');
-	return rows as unknown as BodyWeightEntry[];
 }
 
 export type SessionSummary = Session & { volume: number; set_count: number };

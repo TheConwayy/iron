@@ -2,7 +2,7 @@
 
 A personal workout tracker built around a 3-day rotating split (Day A → B → C).
 Edit what's on each day from the **Plan** page — no code changes needed. Log sets/reps/weight per
-session, track body weight over time, see which day of the rotation is next, and
+session, see which day of the rotation is next, and
 view progress charts — all mobile-friendly.
 
 Built with SvelteKit + Chart.js, data stored in [Turso](https://turso.tech)

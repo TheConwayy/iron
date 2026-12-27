@@ -1,6 +1,5 @@
 import type { PageServerLoad } from './$types';
 import {
-	getBodyWeightSeries,
 	getExerciseHistory,
 	getVolumeSeries,
 	getWeeklySessionCounts,
@@ -12,8 +11,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const requestedId = Number(url.searchParams.get('exercise'));
 	const selected = exercises.find((e) => e.id === requestedId) ?? exercises[0] ?? null;
 
-	const [bodyWeight, volume, weeklyCounts, exerciseHistory] = await Promise.all([
-		getBodyWeightSeries(),
+	const [volume, weeklyCounts, exerciseHistory] = await Promise.all([
 		getVolumeSeries(),
 		getWeeklySessionCounts(),
 		selected ? getExerciseHistory(selected.id) : Promise.resolve([])
@@ -22,7 +20,6 @@ export const load: PageServerLoad = async ({ url }) => {
 	return {
 		exercises,
 		selectedExerciseId: selected?.id ?? null,
-		bodyWeight,
 		volume,
 		weeklyCounts,
 		exerciseHistory
