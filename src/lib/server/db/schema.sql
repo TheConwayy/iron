@@ -27,14 +27,6 @@ CREATE TABLE IF NOT EXISTS logged_sets (
 	reps INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS body_weight (
-	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	logged_at TEXT NOT NULL,
-	weight_lbs REAL NOT NULL,
-	note TEXT
-);
-
 CREATE INDEX IF NOT EXISTS idx_logged_sets_session ON logged_sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_logged_sets_exercise ON logged_sets(exercise_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_performed_at ON sessions(performed_at);
-CREATE INDEX IF NOT EXISTS idx_body_weight_logged_at ON body_weight(logged_at);

@@ -32,10 +32,3 @@ export type LoggedSet = {
 	weight_lbs: number;
 	reps: number;
 };
-
-export type BodyWeightEntry = {
-	id: number;
-	logged_at: string;
-	weight_lbs: number;
-	note: string | null;
-};

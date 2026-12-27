@@ -3,13 +3,6 @@ import { getPlannedIds } from './stats';
 import { DAYS } from '$lib/rotation';
 import type { DayType, Exercise } from '$lib/types';
 
-export async function logBodyWeight(weightLbs: number, loggedAt: string, note?: string) {
-	await db.execute({
-		sql: 'INSERT INTO body_weight (logged_at, weight_lbs, note) VALUES (?, ?, ?)',
-		args: [loggedAt, weightLbs, note ?? null]
-	});
-}
-
 export type NewSetInput = {
 	exerciseId: number;
 	setNumber: number;

@@ -17,35 +17,6 @@
 		e.currentTarget.form?.requestSubmit();
 	}
 
-	const bodyWeightConfig = $derived.by(() => {
-		const c = chartColors();
-		return {
-			type: 'line' as const,
-			data: {
-				labels: data.bodyWeight.map((w) => fmtDate(w.logged_at)),
-				datasets: [
-					{
-						data: data.bodyWeight.map((w) => w.weight_lbs),
-						borderColor: c.accent,
-						backgroundColor: c.accent + '1a',
-						fill: true,
-						borderWidth: 2,
-						pointRadius: 3,
-						pointBackgroundColor: c.accent,
-						tension: 0.25
-					}
-				]
-			},
-			options: {
-				plugins: { legend: { display: false } },
-				scales: {
-					x: { grid: { display: false }, ticks: { color: c.muted, maxTicksLimit: 6 } },
-					y: { grid: { color: c.grid }, ticks: { color: c.muted } }
-				}
-			}
-		};
-	});
-
 	const volumeConfig = $derived.by(() => {
 		const c = chartColors();
 		return {
@@ -140,15 +111,6 @@
 </svelte:head>
 
 <h1>Progress</h1>
-
-<section class="card chart-card">
-	<h2>Body Weight</h2>
-	{#if data.bodyWeight.length > 1}
-		<Chart config={bodyWeightConfig} />
-	{:else}
-		<p class="muted">Log at least two weigh-ins to see a trend.</p>
-	{/if}
-</section>
 
 <section class="card chart-card">
 	<h2>Volume per Session</h2>
