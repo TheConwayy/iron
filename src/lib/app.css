@@ -197,3 +197,12 @@ a {
 	background: transparent;
 	color: var(--color-text-muted);
 }
+
+.alert {
+	border: 1px solid #5a2228;
+	background: #1d0f11;
+	color: #ffb3ba;
+	border-radius: 8px;
+	padding: 0.6rem 0.75rem;
+	font-size: 0.9rem;
+}

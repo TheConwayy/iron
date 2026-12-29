@@ -32,3 +32,10 @@ export type LoggedSet = {
 	weight_lbs: number;
 	reps: number;
 };
+
+export type User = {
+	id: string;
+	email: string;
+	name: string;
+	isAdmin: boolean;
+};

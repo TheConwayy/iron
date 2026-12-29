@@ -7,11 +7,13 @@
 	import '@fontsource/jetbrains-mono/latin-500.css';
 	import '@fontsource/jetbrains-mono/latin-700.css';
 	import '$lib/app.css';
+	import { draftKey } from '$lib/draft';
+	import { DAYS } from '$lib/rotation';
 	import { page } from '$app/state';
 	import Brand from '$lib/components/Brand.svelte';
 	import NavIcon from '$lib/components/NavIcon.svelte';
 
-	let { children } = $props();
+	let { children, data } = $props();
 
 	const navItems = [
 		{ href: '/', label: 'Dashboard', icon: 'home' },
@@ -21,13 +23,22 @@
 		{ href: '/progress', label: 'Progress', icon: 'chart' }
 	] as const;
 
+	/** Don't leave a half-logged workout behind for the next person on this device. */
+	function clearDrafts() {
+		try {
+			for (const day of DAYS) localStorage.removeItem(draftKey(day));
+		} catch {
+			// Nothing was stored.
+		}
+	}
+
 	function isActive(href: string) {
 		if (href === '/') return page.url.pathname === '/';
 		return page.url.pathname.startsWith(href);
 	}
 </script>
 
-{#if page.route.id === '/unlock'}
+{#if !data.user}
 	{@render children()}
 {:else}
 	<header>
@@ -37,6 +48,16 @@
 				<a href={item.href} class:active={isActive(item.href)}>{item.label}</a>
 			{/each}
 		</nav>
+		<div class="account">
+			{#if data.user.isAdmin}
+				<a href="/settings" class:active={isActive('/settings')} aria-label="Settings">
+					<NavIcon name="settings" />
+				</a>
+			{/if}
+			<form method="POST" action="/auth/logout" onsubmit={clearDrafts}>
+				<button class="btn btn-small btn-quiet">Sign out</button>
+			</form>
+		</div>
 	</header>
 
 	<main>
@@ -85,6 +106,29 @@
 		letter-spacing: 0.06em;
 		text-decoration: none;
 		color: var(--color-text-muted);
+	}
+
+	.account {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.account a {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.5rem;
+		color: var(--color-text-muted);
+	}
+
+	.account a.active {
+		color: var(--color-primary);
+	}
+
+	.account .btn {
+		border-color: transparent;
 	}
 
 	.top-nav {
