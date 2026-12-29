@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import DemoLink from '$lib/components/DemoLink.svelte';
+	import { draftKey } from '$lib/draft';
 	import { localDate } from '$lib/dates';
 	import { targetText } from '$lib/exercise';
 	import type { DayType, Exercise, LastSet } from '$lib/types';
@@ -49,13 +50,13 @@
 	// progress is kept in this browser until it's saved.
 	const DRAFT_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 	// svelte-ignore state_referenced_locally
-	const draftKey = `gym-draft-${dayType}`;
+	const storageKey = draftKey(dayType);
 	let draftReady = $state(false);
 	let submitted = false;
 
 	onMount(() => {
 		try {
-			const draft: Draft | null = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
+			const draft: Draft | null = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
 			if (draft && Date.now() - draft.savedAt < DRAFT_MAX_AGE_MS) {
 				itemIds = draft.itemIds.filter((id) => all.some((e) => e.id === id));
 				values = draft.values;
@@ -97,8 +98,8 @@
 		};
 		if (submitted) return;
 		try {
-			if (hasEntries()) localStorage.setItem(draftKey, JSON.stringify(draft));
-			else localStorage.removeItem(draftKey);
+			if (hasEntries()) localStorage.setItem(storageKey, JSON.stringify(draft));
+			else localStorage.removeItem(storageKey);
 		} catch {
 			// Logging still works without a draft.
 		}
@@ -172,11 +173,11 @@
 	use:enhance={() => {
 		saving = true;
 		return async ({ result, update }) => {
-			// A redirect to /unlock means nothing was saved, so keep the draft then.
+			// A redirect to /login means nothing was saved, so keep the draft then.
 			if (result.type === 'redirect' && result.location.startsWith('/history/')) {
 				submitted = true;
 				try {
-					localStorage.removeItem(draftKey);
+					localStorage.removeItem(storageKey);
 				} catch {
 					// Nothing was stored.
 				}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { name }: { name: 'home' | 'plus' | 'clock' | 'chart' | 'list' } = $props();
+	let { name }: { name: 'home' | 'plus' | 'clock' | 'chart' | 'list' | 'settings' } = $props();
 </script>
 
 {#if name === 'home'}
@@ -20,6 +20,12 @@
 {:else if name === 'chart'}
 	<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 		<path d="M4 20V10M12 20V4M20 20v-7" />
+	</svg>
+{:else if name === 'settings'}
+	<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+		<circle cx="16" cy="7" r="3" />
+		<circle cx="8" cy="17" r="3" />
 	</svg>
 {:else if name === 'list'}
 	<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

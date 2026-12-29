@@ -1,6 +1,5 @@
 import { redirect, type Handle } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import { hasPasscode, isUnlocked } from '$lib/server/auth';
+import { currentUser } from '$lib/server/auth';
 import { db } from '$lib/server/db/client';
 import { migrate } from '$lib/server/db/migrate';
 
@@ -15,17 +14,18 @@ function ensureMigrated(): Promise<void> {
 	return ready;
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
-	if (event.url.pathname === '/unlock') return resolve(event);
+const PUBLIC = ['/login', '/auth/google', '/auth/callback', '/auth/local'];
 
-	// Local dev runs open unless a passcode is set; a deployed site without one stays locked.
-	const open = dev && !hasPasscode();
-	if (!open && !isUnlocked(event.cookies)) {
-		const day = event.url.searchParams.get('day');
-		const next = event.url.pathname + (day ? `?day=${encodeURIComponent(day)}` : '');
-		redirect(303, `/unlock?next=${encodeURIComponent(next)}`);
+export const handle: Handle = async ({ event, resolve }) => {
+	await ensureMigrated();
+
+	if (!PUBLIC.includes(event.url.pathname)) {
+		const user = await currentUser(event.cookies);
+		if (!user) redirect(303, '/login');
+		event.locals.user = user;
 	}
 
-	await ensureMigrated();
-	return resolve(event);
+	const response = await resolve(event);
+	response.headers.set('cache-control', 'private, no-store');
+	return response;
 };

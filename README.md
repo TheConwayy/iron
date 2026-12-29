@@ -18,7 +18,8 @@ npm run db:setup   # creates local.db and seeds the 18 plan exercises (idempoten
 npm run dev        # start the dev server
 ```
 
-Local dev has no lock screen unless you set `APP_PASSCODE` in `.env`.
+With Google unset, the sign-in page shows a **Continue locally** button. Leave the email blank for
+the admin, or type an invited address to try a member. Deployed builds don't have it.
 
 Visit the printed local URL (defaults to http://localhost:5173).
 
@@ -54,13 +55,35 @@ different connection URL via environment variables.
      directory (`build`) for `@sveltejs/adapter-netlify`.
    - In Site configuration → Environment variables, add `TURSO_DATABASE_URL` and
      `TURSO_AUTH_TOKEN` with the same values from step 1.
-   - Add `APP_PASSCODE` too: any passphrase you pick, asked for once per device. Without
-     it the deployed site stays locked. Changing it signs every device out.
+   - Add the three Google variables from [Sign-in](#sign-in) too. Nobody can get in without them.
    - Trigger a deploy.
 
 Copy `.env.example` to `.env` if you want your local dev environment to also
 point at the Turso database instead of `local.db` (e.g. to test against
 production-like data).
+
+## Sign-in
+
+Google, invite only, same setup as Till, Fuel and Keep.
+
+1. In [Google Cloud console](https://console.cloud.google.com/auth/overview), open the project the
+   other trackers use, then **Clients** and its web client (or make a new **Web application** one).
+   Under **Authorized redirect URIs** add exactly:
+
+   ```
+   https://<your-iron-site>/auth/callback
+   ```
+
+2. In Netlify, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from that client, and
+   `ADMIN_EMAIL`, the Google address you sign in with. Then trigger a deploy.
+3. Sign in, open **Settings** (top right), and invite people by their exact Google email. Iron
+   doesn't send email, so send them the link yourself.
+
+The `ADMIN_EMAIL` account is the only admin. Invited people can use everything except Settings, and
+everyone shares one plan and one workout log. Removing someone signs them out everywhere and keeps
+the workouts. Sign-ins last 90 days and renew with use.
+
+If Google shows `redirect_uri_mismatch`, the address in step 1 doesn't match the site exactly.
 
 ## Project structure
 
@@ -68,7 +91,7 @@ production-like data).
 - `src/lib/server/stats.ts` / `mutations.ts` — all DB queries and writes
 - `src/lib/server/db/migrate.ts` — upgrades existing databases; runs automatically on the
   first request after a deploy, and from `npm run db:setup`
-- `src/lib/server/auth.ts` / `src/hooks.server.ts` — passcode lock
+- `src/lib/server/auth.ts` / `src/hooks.server.ts` — Google sign-in
 - `src/lib/rotation.ts` — Day A → B → C rotation logic (derived from last session)
 - `src/routes/` — `/` dashboard, `/log` session logging, `/plan` day and
   exercise editor, `/history` past sessions, `/progress` charts

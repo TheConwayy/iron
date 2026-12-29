@@ -55,4 +55,30 @@ export async function migrate(db: Client): Promise<void> {
 			'write'
 		);
 	}
+
+	if (!tables.has('auth_sessions')) {
+		await db.batch(
+			[
+				`CREATE TABLE IF NOT EXISTS users (
+					id TEXT PRIMARY KEY,
+					google_sub TEXT NOT NULL UNIQUE,
+					email TEXT NOT NULL,
+					name TEXT NOT NULL,
+					active INTEGER NOT NULL DEFAULT 1,
+					created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+				)`,
+				`CREATE TABLE IF NOT EXISTS invites (
+					email TEXT PRIMARY KEY,
+					created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+				)`,
+				// Logins. The `sessions` table is workouts.
+				`CREATE TABLE IF NOT EXISTS auth_sessions (
+					token_hash TEXT PRIMARY KEY,
+					user_id TEXT NOT NULL REFERENCES users(id),
+					expires_at INTEGER NOT NULL
+				)`
+			],
+			'write'
+		);
+	}
 }
